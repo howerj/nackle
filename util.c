@@ -15,7 +15,7 @@
 #include <string.h>
 #include <errno.h>
 #include "util.h"
-#include "tweetnacl.h"
+#include "nackle.h"
 
 #define UNUSED(X) ((void)(X))
 
@@ -197,11 +197,46 @@ FILE *create_file(const char *filename) {
 		(void)msg(-1, "Could not create file %s", filename);
 		return NULL;
 	}
+
 	/* http://stackoverflow.com/a/1941472 */
 	return fdopen(fd, "wb");
 #else
 	return fopen(filename, "wb");
 #endif
+}
+
+int nackle_file_get(void *in) {
+	assert(in);
+	int ch = fgetc((FILE *)in);
+	return ch == EOF && ferror((FILE *)in) ? NACKLE_IO_ERROR : ch;
+}
+
+int nackle_file_put(void *out, int ch) {
+	assert(out);
+	return fputc(ch, (FILE *)out);
+}
+
+int nackle_memory_get(void *in) {
+	assert(in);
+	memory_buffer_s *memory = (memory_buffer_s *)in;
+	assert(memory->buffer || memory->length == 0);
+	if (!memory->buffer && memory->length)
+		return NACKLE_IO_ERROR;
+	if (memory->position >= memory->length)
+		return EOF;
+	return memory->buffer[memory->position++];
+}
+
+int nackle_memory_put(void *out, int ch) {
+	assert(out);
+	memory_buffer_s *memory = (memory_buffer_s *)out;
+	assert(memory->buffer || memory->length == 0);
+	if (!memory->buffer && memory->length)
+		return NACKLE_IO_ERROR;
+	if (memory->position >= memory->length)
+		return EOF;
+	memory->buffer[memory->position++] = (unsigned char)ch;
+	return (unsigned char)ch;
 }
 
 int key_read(const char *filename, unsigned char *key, const size_t key_size) {

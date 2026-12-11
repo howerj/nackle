@@ -1,5 +1,5 @@
 #include "util.h"
-#include "tweetnacl.h"
+#include "nackle.h"
 
 int main(int argc, char **argv) {
 	init();

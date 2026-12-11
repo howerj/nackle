@@ -9,21 +9,21 @@ test: ${TARGETS}
 
 run: ${TARGETS}
 
-random: random.c tweetnacl.o util.o
+random: random.c nackle.o util.o
 
-decrypt: decrypt.c tweetnacl.o util.o
+decrypt: decrypt.c nackle.o util.o
 
-encrypt: encrypt.c tweetnacl.o util.o
+encrypt: encrypt.c nackle.o util.o
 
-keypair: keypair.c tweetnacl.o util.o
+keypair: keypair.c nackle.o util.o
 
-sign: sign.c tweetnacl.o util.o
+sign: sign.c nackle.o util.o
 
-signpair: signpair.c tweetnacl.o util.o
+signpair: signpair.c nackle.o util.o
 
-verify: verify.c tweetnacl.o util.o
+verify: verify.c nackle.o util.o
 
-hash: hash.c tweetnacl.o util.o
+hash: hash.c nackle.o util.o
 
 install: ${TARGETS}
 

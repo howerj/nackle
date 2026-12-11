@@ -1,5 +1,5 @@
 #include "util.h"
-#include "tweetnacl.h"
+#include "nackle.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -21,38 +21,25 @@ int main(int argc, char **argv) {
 	if (key_read(argv[2], b_secret_key, crypto_box_SECRETKEYBYTES) < 0)
 		return 1;
 
-	unsigned char nonce[crypto_box_NONCEBYTES] = { 0, };
-
-	/* Input */
-	content_s c = slurp(argv[3]);
-	if (c.error)
-		return 1;
-	memcpy(nonce, c.bytes, crypto_box_NONCEBYTES);
-
-	const long esize = c.size - crypto_box_NONCEBYTES + crypto_box_BOXZEROBYTES;
-	unsigned char *encrypted = malloc(esize);
-	if (!encrypted) 
-		return msg(1, "Malloc failed!");
-	memset(encrypted, 0, crypto_box_BOXZEROBYTES);
-	memcpy(encrypted + crypto_box_BOXZEROBYTES,
-	c.bytes + crypto_box_NONCEBYTES, c.size - crypto_box_NONCEBYTES);
-	// Equivalently, esize - crypto_box_BOXZEROBYTES
-	free(c.bytes);
-
-	/* Output */
-	unsigned char *message = calloc(esize, sizeof(unsigned char));
-	if (!message) 
-		return msg(1, "Calloc failed!");
-
-	/* Decrypt */ 
-	if (crypto_box_open(message, encrypted, esize, nonce, a_public_key, b_secret_key) < 0)
-		return msg(1, "Verification failed");
-	free(encrypted);
-
+	FILE *in = fopen(argv[3],"rb");
+	if (!in)
+		return msg(1,"Input file opening failed");
 	FILE *out = create_file(argv[4]);
-	fwrite(message + crypto_box_ZEROBYTES, 1, esize - crypto_box_ZEROBYTES, out);
+	if (!out) {
+		fclose(in);
+		return msg(1,"File creation failed");
+	}
+	nackle_t io = { nackle_file_get, nackle_file_put, in, out, 0 };
+
+	if (nackle_decrypt(&io,a_public_key,b_secret_key) < 0) {
+		fclose(in);
+		fclose(out);
+		return msg(1, "Verification failed");
+	}
+	int close_error = fclose(in) < 0;
 	if (fclose(out) < 0)
+		close_error = 1;
+	if (close_error)
 		return msg(1, "Closing failed");
-	free(message);
 	return 0;
 }
