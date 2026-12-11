@@ -121,10 +121,14 @@ extern int crypto_sign_ed25519_tweet_open(
 	const unsigned char *public_key);
 extern int crypto_sign_ed25519_tweet_keypair(
 	unsigned char *public_key, unsigned char *secret_key);
+extern int crypto_sign_ed25519_tweet_seed_keypair(
+	unsigned char *public_key, unsigned char *secret_key,
+	const unsigned char *seed);
 
 #define crypto_sign crypto_sign_ed25519_tweet
 #define crypto_sign_open crypto_sign_ed25519_tweet_open
 #define crypto_sign_keypair crypto_sign_ed25519_tweet_keypair
+#define crypto_sign_seed_keypair crypto_sign_ed25519_tweet_seed_keypair
 
 /* Keystream-only calls consume input to determine output length; XOR calls transform input. */
 extern int crypto_stream_xsalsa20_tweet(

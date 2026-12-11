@@ -31,6 +31,7 @@ int nackle_memory_get(void *in);
 int nackle_memory_put(void *out, int ch);
 int key_read(const char *filename, unsigned char *key, size_t key_size);
 int key_output(const char *filename, unsigned char *key, size_t key_size);
+int phrase_hash(const char *phrase, unsigned char hash[crypto_hash_BYTES]);
 content_s slurp(const char *filename);
 void purge(unsigned char *bytes, size_t length);
 const char *get_project_info(void);

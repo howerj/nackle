@@ -272,6 +272,21 @@ int key_output(const char *filename, unsigned char *key, const size_t key_size) 
 	return r;
 }
 
+int phrase_hash(const char *phrase, unsigned char hash[crypto_hash_BYTES]) {
+	assert(phrase);
+	assert(hash);
+	memory_buffer_s input = {
+		(unsigned char *)phrase, strlen(phrase), 0
+	};
+	memory_buffer_s output = { hash, crypto_hash_BYTES, 0 };
+	nackle_t io = {
+		nackle_memory_get, nackle_memory_put, &input, &output, 0
+	};
+	if (crypto_hash(&io) < 0 || output.position != crypto_hash_BYTES)
+		return -1;
+	return 0;
+}
+
 /* TODO/NOTES:
  * - Will not work on stdin (if seeking fails, we could read stdin until
  *   it returns EOF, we can also check isatty()).

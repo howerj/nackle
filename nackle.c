@@ -792,16 +792,16 @@ sv scalarbase(gf result[4],const u8 *scalar)
   scalarmult(result,q,scalar);
 }
 
-int crypto_sign_keypair(u8 *public_key, u8 *secret_key)
+int crypto_sign_ed25519_tweet_seed_keypair(u8 *public_key, u8 *secret_key,
+  const u8 *seed)
 {
   assert(public_key);
   assert(secret_key);
+  assert(seed);
   u8 d[64];
   gf p[4];
-  int i;
-
-  randombytes(secret_key, 32);
-  crypto_hash_buffered(d, secret_key, 32);
+  memcpy(secret_key,seed,32);
+  crypto_hash_buffered(d,seed,32);
   d[0] &= 248;
   d[31] &= 127;
   d[31] |= 64;
@@ -809,8 +809,20 @@ int crypto_sign_keypair(u8 *public_key, u8 *secret_key)
   scalarbase(p,d);
   pack(public_key,p);
 
-  FOR(i,32) secret_key[32 + i] = public_key[i];
+  memcpy(secret_key + 32,public_key,32);
+  memset(d,0,sizeof(d));
   return 0;
+}
+
+int crypto_sign_keypair(u8 *public_key, u8 *secret_key)
+{
+  assert(public_key);
+  assert(secret_key);
+  u8 seed[32];
+  randombytes(seed,sizeof(seed));
+  int result = crypto_sign_ed25519_tweet_seed_keypair(public_key,secret_key,seed);
+  memset(seed,0,sizeof(seed));
+  return result;
 }
 
 static const u64 L[32] = {0xed, 0xd3, 0xf5, 0x5c, 0x1a, 0x63, 0x12, 0x58, 0xd6, 0x9c, 0xf7, 0xa2, 0xde, 0xf9, 0xde, 0x14, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0x10};

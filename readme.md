@@ -23,6 +23,23 @@ Given that I am a cryptographic amateur with enough knowledge
 to be dangerous this repository should be *NOT* be used for
 production purposes.
 
+# Keypair utilities
+
+`keypair secret.key public.key` creates a random Curve25519 keypair, with the
+secret key path first. `signpair secret.key public.key` does the same for
+Ed25519. Each tool refuses to overwrite existing files.
+
+Run either tool with only a secret-key path to read that key and write its
+corresponding raw public key to standard output; for example,
+`keypair secret.key > public.key`.
+
+An optional third argument derives a deterministic keypair from a phrase:
+`keypair secret.key public.key "your phrase"` or
+`signpair secret.key public.key "your phrase"`. This uses a single SHA-512
+pass with no salt or stretching, so weak phrases are vulnerable to fast
+offline guessing. Do not use this mode for valuable keys; the phrase may also
+be exposed in shell history or process listings.
+
 # To Do
 
 * [ ] Library of cross-platform command line tools for:
